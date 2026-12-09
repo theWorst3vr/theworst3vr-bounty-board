@@ -1,419 +1,428 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>theWorst3vr Bounty Board</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#08091b;--panel:#100d2bee;--purple:#943cff;--blue:#087ee8;--pink:#ff4acb;--gold:#ffd56a;--muted:#bcb4dc;--green:#3fdb91;--red:#ff6688}
-*{box-sizing:border-box}body{margin:0;padding:18px;background:radial-gradient(ellipse at top,#28104c 0%,#08091b 65%);background-attachment:fixed;color:#fff;font:16px Arial,sans-serif}main{max-width:1100px;margin:auto}h1{text-align:center;font-size:clamp(28px,5vw,48px);text-shadow:0 0 12px #f2c,0 0 22px #09f;margin:12px 0}header>p{text-align:center;color:#d8d5ff;margin:0 0 22px}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.panel{background:var(--panel);border:2px solid var(--purple);border-radius:16px;padding:16px;box-shadow:0 0 18px #922aff55;margin-bottom:14px;min-width:0}h2{color:var(--gold);margin:0 0 12px;font-size:21px}label{display:block;color:#d9d5ff;font-size:12px;font-weight:bold;margin:10px 0 4px}input,textarea,select{width:100%;padding:11px;border-radius:8px;background:#08091e;color:white;border:1px solid #7852c9;font:inherit}textarea{min-height:75px;resize:vertical}button,.btn{border:0;border-radius:9px;padding:10px 13px;color:white;background:linear-gradient(100deg,#922cff,#087ee8);font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block;margin:3px}button:disabled{opacity:.5;cursor:not-allowed}button.alt,.btn.alt{background:#30234f}button.red{background:#78274d}.entry{background:#090a20;border:1px solid #7651bc;border-radius:10px;padding:12px;margin:9px 0;overflow-wrap:anywhere}.entry.pending{border-color:#ffbd55}.entry.done{border-color:var(--green);opacity:.85}.meta,.hint{color:var(--muted);font-size:12px;line-height:1.5}.tag{font-size:11px;color:var(--gold);font-weight:bold}.notice{padding:9px;border-radius:8px;background:#201a3b;color:#e8dcff;margin-top:10px;font-size:13px}.notice.error{background:#421b30;color:#ffd7e1}.notice.good{background:#123a32;color:#c9ffea}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row .spacer{flex:1}.hidden{display:none!important}.status{font-size:12px;color:var(--muted);text-align:center;margin:10px}.lock{border:1px dashed #9b78d5;border-radius:10px;padding:13px;color:#ddd5ff}.stats{line-height:1.8;color:var(--muted);font-size:13px}.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.captain-badge{color:var(--gold);font-size:12px;font-weight:bold}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:radial-gradient(ellipse at top,#28104c 0%,#08091b 65%);background-attachment:fixed;color:#fff;font:16px Arial,sans-serif}
+main{max-width:1100px;margin:auto}
+h1{text-align:center;font-size:clamp(28px,5vw,48px);text-shadow:0 0 12px #f2c,0 0 22px #09f;margin:12px 0}
+header>p{text-align:center;color:#d8d5ff;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+.panel{background:var(--panel);border:2px solid var(--purple);border-radius:16px;padding:16px;box-shadow:0 0 18px #922aff55;margin-bottom:14px;min-width:0}
+h2{color:var(--gold);margin:0 0 12px;font-size:21px}
+label{display:block;color:#d9d5ff;font-size:12px;font-weight:bold;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:11px;border-radius:8px;background:#08091e;color:white;border:1px solid #7852c9;font:inherit}
+textarea{min-height:75px;resize:vertical}
+button,.btn{border:0;border-radius:9px;padding:10px 13px;color:white;background:linear-gradient(100deg,#922cff,#087ee8);font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block;margin:3px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.alt,.btn.alt{background:#30234f}
+button.red{background:#78274d}
+.entry{background:#090a20;border:1px solid #7651bc;border-radius:10px;padding:12px;margin:9px 0;overflow-wrap:anywhere}
+.entry.pending{border-color:#ffbd55}
+.entry.done{border-color:var(--green);opacity:.85}
+.meta,.hint{color:var(--muted);font-size:12px;line-height:1.5}
+.tag{font-size:11px;color:var(--gold);font-weight:bold}
+.notice{padding:9px;border-radius:8px;background:#201a3b;color:#e8dcff;margin-top:10px;font-size:13px}
+.notice.error{background:#421b30;color:#ffd7e1}
+.notice.good{background:#123a32;color:#c9ffea}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row .spacer{flex:1}
+.hidden{display:none!important}
+.status{font-size:12px;color:var(--muted);text-align:center;margin:10px}
+.lock{border:1px dashed #9b78d5;border-radius:10px;padding:13px;color:#ddd5ff}
+.stats{line-height:1.8;color:var(--muted);font-size:13px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.captain-badge{color:var(--gold);font-size:12px;font-weight:bold}
 @media(max-width:760px){.grid{grid-template-columns:1fr}body{padding:9px}.panel{padding:13px}}
-  .podium{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-  margin:15px 0;
-}
-.podium-card{
-  padding:20px 12px;
-  text-align:center;
-  border:2px solid var(--purple);
-  border-radius:14px;
-  background:#100d2b;
-  transition:transform .25s,box-shadow .25s;
-}
-.podium-card:hover{
-  transform:translateY(-5px);
-}
-.podium-card.gold{
-  border-color:#ffd700;
-  box-shadow:0 0 18px #ffd70055;
-  animation:championGlow 2s infinite alternate;
-}
-.podium-card.silver{
-  border-color:#c0c0c0;
-  box-shadow:0 0 14px #c0c0c055;
-}
-.podium-card.bronze{
-  border-color:#cd7f32;
-  box-shadow:0 0 14px #cd7f3255;
-}
-.podium-medal{
-  font-size:38px;
-  margin-bottom:10px;
-}
-.podium-place{
-  margin-top:10px;
-  font-weight:bold;
-  font-size:12px;
-  color:var(--gold);
-}
-@keyframes championGlow{
-  from{box-shadow:0 0 8px #ffd70055;}
-  to{box-shadow:0 0 25px #ffd700cc;}
-}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}
+.podium-card{padding:20px 12px;text-align:center;border:2px solid var(--purple);border-radius:14px;background:#100d2b;transition:transform .25s,box-shadow .25s}
+.podium-card:hover{transform:translateY(-5px)}
+.podium-card.gold{border-color:#ffd700;box-shadow:0 0 18px #ffd70055;animation:championGlow 2s infinite alternate}
+.podium-card.silver{border-color:#c0c0c0;box-shadow:0 0 14px #c0c0c055}
+.podium-card.bronze{border-color:#cd7f32;box-shadow:0 0 14px #cd7f3255}
+.podium-medal{font-size:38px;margin-bottom:10px}
+.podium-place{margin-top:10px;font-weight:bold;font-size:12px;color:var(--gold)}
+@keyframes championGlow{from{box-shadow:0 0 8px #ffd70055}to{box-shadow:0 0 25px #ffd700cc}}
+@media(max-width:600px){.podium{grid-template-columns:1fr}}
+.level-up-banner{margin:12px 0;padding:14px;text-align:center;font-weight:bold;font-size:18px;color:#fff;background:linear-gradient(90deg,#7a4b00,#ffd56a,#ff4acb,#7a4b00);background-size:300% 100%;border:2px solid #ffd56a;border-radius:12px;animation:levelUpGlow 2s ease-in-out infinite,levelUpShine 3s linear infinite}
+@keyframes levelUpGlow{0%,100%{box-shadow:0 0 8px #ffd56a;transform:scale(1)}50%{box-shadow:0 0 25px #ffd56a,0 0 40px #ff4acb;transform:scale(1.02)}}
+@keyframes levelUpShine{from{background-position:0% 50%}to{background-position:300% 50%}}
 @media(max-width:600px){
-  .podium{grid-template-columns:1fr;}
-}
-.level-up-banner {
-  margin: 12px 0;
-  padding: 14px;
-  text-align: center;
-  font-weight: bold;
-  font-size: 18px;
-  color: #fff;
-  background: linear-gradient(90deg, #7a4b00, #ffd56a, #ff4acb, #7a4b00);
-  background-size: 300% 100%;
-  border: 2px solid #ffd56a;
-  border-radius: 12px;
-  animation: levelUpGlow 2s ease-in-out infinite,
-             levelUpShine 3s linear infinite;
-}
-
-@keyframes levelUpGlow {
-  0%, 100% {
-    box-shadow: 0 0 8px #ffd56a;
-    transform: scale(1);
-  }
-  50% {
-    box-shadow: 0 0 25px #ffd56a, 0 0 40px #ff4acb;
-    transform: scale(1.02);
-  }
-}
-
-@keyframes levelUpShine {
-  from { background-position: 0% 50%; }
-  to { background-position: 300% 50%; }
-}
-/* MOBILE POLISH */
-@media (max-width: 600px) {
-  main {
-    padding: 10px;
-  }
-
-  header h1 {
-    font-size: 25px;
-    line-height: 1.25;
-  }
-
-  .panel {
-    padding: 14px;
-    margin: 12px 0;
-  }
-
-  .topline {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .row {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  button {
-    min-height: 44px;
-    padding: 12px 15px;
-  }
-
-  .podium {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .entry {
-    overflow-wrap: anywhere;
-  }
-
-  #crewProfiles summary {
-    font-size: 14px;
-    line-height: 1.5;
-  }
+main{padding:10px}
+header h1{font-size:25px;line-height:1.25}
+.panel{padding:14px;margin:12px 0}
+.topline,.row{flex-wrap:wrap;gap:8px}
+button{min-height:44px;padding:12px 15px}
+.podium{grid-template-columns:1fr;gap:12px}
+.entry{overflow-wrap:anywhere}
+#crewProfiles summary{font-size:14px;line-height:1.5}
 }
 </style>
 </head>
 <body>
 <main>
 <header><h1>☠ theWorst3vr BOUNTY BOARD ☠</h1><p>ONE CREW. ONE DREAM. KING OF THE STREAMS.</p></header>
+
 <div class="grid">
 <section>
-<div class="panel"><div class="topline"><h2>⚓ THE CREW'S BOUNTIES <span id="count"></span></h2><span class="captain-badge" id="captainState">PUBLIC BOARD</span></div>
-<div class="row"><button class="alt" data-filter="all">ALL</button><button class="alt" data-filter="approved">ACTIVE</button><button class="alt" data-filter="done">COMPLETED</button><button id="randomBtn">🎲 RANDOM BOUNTY</button></div><div id="board"><p class="hint">Loading the crew's bounty board…</p></div>
+<div class="panel">
+<div class="topline"><h2>⚓ THE CREW'S BOUNTIES <span id="count"></span></h2><span class="captain-badge" id="captainState">PUBLIC BOARD</span></div>
+<div class="row">
+<button class="alt" data-filter="all">ALL</button>
+<button class="alt" data-filter="approved">ACTIVE</button>
+<button class="alt" data-filter="done">COMPLETED</button>
+<button id="randomBtn">🎲 RANDOM BOUNTY</button>
 </div>
-<div class="panel" id="captainPanel"><div class="topline"><h2>👑 CAPTAIN'S CONTROLS</h2><span class="captain-badge" id="loginState">LOCKED</span></div>
-<div id="loginArea"><div class="lock"><b>Captain access only.</b><p class="hint">Sign in with the Captain account you created in Supabase Authentication. Viewers do not need an account to submit bounties.</p>
-<form id="loginForm"><label>CAPTAIN EMAIL</label><input id="email" type="email" autocomplete="username" required placeholder="Your Captain email"><label>PASSWORD</label><input id="password" type="password" autocomplete="current-password" required placeholder="Your password"><button type="submit">UNLOCK CAPTAIN CONTROLS</button></form><div id="loginNotice" aria-live="polite"></div></div></div>
-<div id="adminArea" class="hidden"><div class="row"><span class="captain-badge">✓ CAPTAIN VERIFIED</span><span class="spacer"></span><button class="alt" id="refreshBtn">REFRESH</button><button class="red" id="logoutBtn">LOG OUT</button></div><p class="hint">Only your authenticated Captain account can approve, reject, or complete bounties.</p><h3>📜 PENDING APPROVALS</h3><div id="pending"><p class="hint">Loading submissions…</p></div><h3>⚓ ACTIVE BOUNTIES — CAPTAIN ACTIONS</h3><div id="adminActive"><p class="hint">Loading active bounties…</p></div><h3>🏴‍☠️ CAPTAIN'S LOG</h3><div id="stats" class="stats"></div><button class="alt" id="exportBtn">EXPORT BOUNTIES</button></div>
+<div id="board"><p class="hint">Loading the crew's bounty board…</p></div>
+</div>
+
+<div class="panel" id="captainPanel">
+<div class="topline"><h2>👑 CAPTAIN'S CONTROLS</h2><span class="captain-badge" id="loginState">LOCKED</span></div>
+<div id="loginArea">
+<div class="lock">
+<b>Captain access only.</b>
+<p class="hint">Sign in with the Captain account you created in Supabase Authentication. Viewers do not need an account to submit bounties.</p>
+<form id="loginForm">
+<label>CAPTAIN EMAIL</label><input id="email" type="email" autocomplete="username" required placeholder="Your Captain email">
+<label>PASSWORD</label><input id="password" type="password" autocomplete="current-password" required placeholder="Your password">
+<button type="submit">UNLOCK CAPTAIN CONTROLS</button>
+</form>
+<div id="loginNotice" aria-live="polite"></div>
+</div>
+</div>
+
+<div id="adminArea" class="hidden">
+<div class="row">
+<span class="captain-badge">✓ CAPTAIN VERIFIED</span>
+<span class="spacer"></span>
+<button class="alt" id="refreshBtn">REFRESH</button>
+<button class="red" id="logoutBtn">LOG OUT</button>
+</div>
+<p class="hint">Only your authenticated Captain account can approve, reject, or complete bounties.</p>
+<h3>📜 PENDING APPROVALS</h3>
+<div id="pending"><p class="hint">Loading submissions…</p></div>
+<h3>⚓ ACTIVE BOUNTIES — CAPTAIN ACTIONS</h3>
+<div id="adminActive"><p class="hint">Loading active bounties…</p></div>
+<h3>🏆 COMPLETED BOUNTIES — CAPTAIN ACTIONS</h3>
+<div id="adminCompleted"><p class="hint">Loading completed bounties…</p></div>
+<h3>🏴‍☠️ CAPTAIN'S LOG</h3>
+<div id="stats" class="stats"></div>
+<button class="alt" id="exportBtn">EXPORT BOUNTIES</button>
+</div>
 </div>
 </section>
+
 <aside>
-<div class="panel"><h2>📜 SUBMIT A BOUNTY</h2><form id="bountyForm"><label>VIEWER / CREW NAME</label><input id="viewer" maxlength="32" required placeholder="Your Twitch username"><label>CHALLENGE</label><textarea id="challenge" maxlength="180" required placeholder="What should the Captain attempt?"></textarea><label>SUGGESTED REWARD (OPTIONAL)</label><input id="reward" maxlength="60" placeholder="Shoutout, bragging rights…"><label>SUBMISSION SOURCE</label><select id="source"><option>Online form</option><option>Twitch chat</option><option>Discord</option></select><button type="submit">SUBMIT TO THE CAPTAIN</button></form><div id="submitNotice" aria-live="polite"></div><p class="hint">All submissions wait for Captain approval. Only approved bounties appear on the public board.</p></div>
-<div class="panel"><h2>💬 JOIN THE CREW</h2><p class="hint">Join the Discord community. Automatic Discord message intake will be added in a later integration step.</p><a class="btn" href="https://discord.gg/cJEqGXgMBm" target="_blank" rel="noopener">JOIN DISCORD</a></div>
-<div class="panel"><h2>🛡️ BOARD SECURITY</h2><p class="hint">Public visitors can submit and view published bounties. Captain actions are protected by Supabase sign-in and database Row Level Security.</p></div>
-</aside></div>
+<div class="panel">
+<h2>📜 SUBMIT A BOUNTY</h2>
+<form id="bountyForm">
+<label>VIEWER / CREW NAME</label><input id="viewer" maxlength="32" required placeholder="Your Twitch username">
+<label>CHALLENGE</label><textarea id="challenge" maxlength="180" required placeholder="What should the Captain attempt?"></textarea>
+<label>SUGGESTED REWARD (OPTIONAL)</label><input id="reward" maxlength="60" placeholder="Shoutout, bragging rights…">
+<label>SUBMISSION SOURCE</label>
+<select id="source"><option>Online form</option><option>Twitch chat</option><option>Discord</option></select>
+<button type="submit">SUBMIT TO THE CAPTAIN</button>
+</form>
+<div id="submitNotice" aria-live="polite"></div>
+<p class="hint">All submissions wait for Captain approval. Only approved bounties appear on the public board.</p>
+</div>
+
+<div class="panel">
+<h2>💬 JOIN THE CREW</h2>
+<p class="hint">Join the Discord community. Automatic Discord message intake will be added in a later integration step.</p>
+<a class="btn" href="https://discord.gg/cJEqGXgMBm" target="_blank" rel="noopener">JOIN DISCORD</a>
+</div>
+
+<div class="panel">
+<h2>🛡️ BOARD SECURITY</h2>
+<p class="hint">Public visitors can submit and view published bounties. Captain actions are protected by Supabase sign-in and database Row Level Security.</p>
+</div>
+</aside>
+</div>
+
 <div class="status" id="connectionStatus">Connecting to the shared bounty database…</div>
+
 <section class="panel" id="leaderboardPanel" style="margin-top:18px">
-  <div class="topline">
-    <h2>👑 THE CREW LEADERBOARD</h2>
-    <span class="captain-badge">HALL OF FAME</span>
-  </div>
-  <p class="hint">Earn your place among legends. Complete bounties and collect points!</p>
-  <div id="crewPodium"></div>
-  <div id="crewRankings"></div>
-  <div class="hint" id="crewTotals"></div>
+<div class="topline">
+<h2>👑 THE CREW LEADERBOARD</h2>
+<span class="captain-badge">HALL OF FAME</span>
+</div>
+<p class="hint">Earn your place among legends. Complete bounties and collect points!</p>
+<div id="crewPodium"></div>
+<div id="crewRankings"></div>
+<div class="hint" id="crewTotals"></div>
 </section>
-  <section class="panel" id="crewProfilePanel" style="margin-top:18px">
-  <div class="topline">
-    <h2>🏴‍☠️ CREW MEMBER PROFILES</h2>
-    <span class="captain-badge">CREW HALL OF LEGENDS</span>
-  </div>
-  <div id="crewProfiles">
-    <p class="hint">Select a crew member from the leaderboard to view their profile!</p>
-  </div>
+
+<section class="panel" id="crewProfilePanel" style="margin-top:18px">
+<div class="topline">
+<h2>🏴‍☠️ CREW MEMBER PROFILES</h2>
+<span class="captain-badge">CREW HALL OF LEGENDS</span>
+</div>
+<div id="crewProfiles"><p class="hint">Select a crew member from the leaderboard to view their profile!</p></div>
 </section>
 </main>
+
 <script>
 (() => {
-  const SUPABASE_URL = 'https://zvdoyzkygtdsjibktkls.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fQckxAJ_VkNjcV_cG-PNKg_4CT8ZxCk';
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  const $ = id => document.getElementById(id);
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let isCaptain = false, currentFilter = 'all', cached = [], crewProgress = {};
-  function message(id, text, type='') { const el=$(id); el.className='notice '+type; el.textContent=text; }
-  function dateLabel(value){return value ? new Date(value).toLocaleDateString() : '';}
-  function filtered(items){return items.filter(x => currentFilter==='all' || x.status===currentFilter);}
-  function bountyCard(x, admin=false){
-    const status = x.status==='done' ? 'COMPLETED' : x.status==='pending' ? 'AWAITING APPROVAL' : 'ACTIVE BOUNTY';
-    let actions='';
-    if(admin && x.status==='pending') actions=`<p><button data-action="approve" data-id="${esc(x.id)}">APPROVE</button><button class="red" data-action="reject" data-id="${esc(x.id)}">REJECT</button></p>`;
-    if(admin && x.status==='approved') actions=`<p><button data-action="complete" data-id="${esc(x.id)}">MARK COMPLETED</button><button class="red" data-action="reject" data-id="${esc(x.id)}">DELETE</button></p>`;
-    return `<div class="entry ${esc(x.status)}"><b>${esc(x.challenge)}</b><p class="meta">🏴‍☠️ ${esc(x.viewer)} · ${esc(x.source)} · ${dateLabel(x.created_at)}</p><span class="tag">${status}</span> ${x.reward?`<span class="tag">🎁 ${esc(x.reward)}</span>`:''}${actions}</div>`;
-  }
-  async function verifyCaptain(){
-    const {data:{session}} = await client.auth.getSession();
-    if(!session){isCaptain=false;setAdminUI();return;}
-    const {data,error}=await client.rpc('is_captain');
-    isCaptain=!error && data===true;
-    setAdminUI();
-    if(!isCaptain){await client.auth.signOut();message('loginNotice','This account is not registered as the Captain. Please use the Captain account.','error');}
-  }
-  function setAdminUI(){
-    $('loginArea').classList.toggle('hidden',isCaptain);
-    $('adminArea').classList.toggle('hidden',!isCaptain);
-    $('loginState').textContent=isCaptain?'UNLOCKED':'LOCKED';
-    $('captainState').textContent=isCaptain?'CAPTAIN SIGNED IN':'PUBLIC BOARD';
-  }
-  function renderLeaderboard(items){
-  const totals = new Map();
+const SUPABASE_URL = 'https://zvdoyzkygtdsjibktkls.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fQckxAJ_VkNjcV_cG-PNKg_4CT8ZxCk';
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let isCaptain = false, currentFilter = 'all', cached = [], crewProgress = {};
 
- items.filter(x => ['approved','done'].includes(x.status)).forEach(x => {
-  const name = String(x.viewer || 'Unknown crew').trim();
-  const member = totals.get(name) || {points:0,bounties:0,xp:0};
+function message(id,text,type=''){
+const el=$(id);el.className='notice '+type;el.textContent=text;
+}
+function dateLabel(value){return value ? new Date(value).toLocaleDateString() : '';}
+function filtered(items){return items.filter(x => currentFilter==='all' || x.status===currentFilter);}
 
-  member.xp += 10;
+function bountyCard(x,admin=false){
+const status=x.status==='done'?'COMPLETED':x.status==='pending'?'AWAITING APPROVAL':'ACTIVE BOUNTY';
+let actions='';
+if(admin && x.status==='pending') actions=`<p><button data-action="approve" data-id="${esc(x.id)}">APPROVE</button><button class="alt" data-action="edit" data-id="${esc(x.id)}">EDIT</button><button class="red" data-action="delete" data-id="${esc(x.id)}">DELETE</button></p>`;
+if(admin && x.status==='approved') actions=`<p><button data-action="complete" data-id="${esc(x.id)}">MARK COMPLETED</button><button class="alt" data-action="edit" data-id="${esc(x.id)}">EDIT</button><button class="red" data-action="delete" data-id="${esc(x.id)}">DELETE</button></p>`;
+if(admin && x.status==='done') actions=`<p><button class="alt" data-action="edit" data-id="${esc(x.id)}">EDIT</button><button class="red" data-action="delete" data-id="${esc(x.id)}">DELETE</button></p>`;
+return `<div class="entry ${esc(x.status)}"><b>${esc(x.challenge)}</b><p class="meta">🏴‍☠️ ${esc(x.viewer)} · ${esc(x.source)} · ${dateLabel(x.created_at)}</p><span class="tag">${status}</span> ${x.reward?`<span class="tag">🎁 ${esc(x.reward)}</span>`:''}${actions}</div>`;
+}
 
-  if(x.status === 'done'){
-    member.points += Number(x.points_awarded) || 0;
-    member.bounties += 1;
-    member.xp += 25;
-  }
+async function verifyCaptain(){
+const {data:{session}}=await client.auth.getSession();
+if(!session){isCaptain=false;setAdminUI();return;}
+const {data,error}=await client.rpc('is_captain');
+isCaptain=!error && data===true;
+setAdminUI();
+if(!isCaptain){
+await client.auth.signOut();
+message('loginNotice','This account is not registered as the Captain. Please use the Captain account.','error');
+}
+}
 
-  totals.set(name,member);
+function setAdminUI(){
+$('loginArea').classList.toggle('hidden',isCaptain);
+$('adminArea').classList.toggle('hidden',!isCaptain);
+$('loginState').textContent=isCaptain?'UNLOCKED':'LOCKED';
+$('captainState').textContent=isCaptain?'CAPTAIN SIGNED IN':'PUBLIC BOARD';
+}
+
+function renderLeaderboard(items){
+const totals=new Map();
+items.filter(x=>['approved','done'].includes(x.status)).forEach(x=>{
+const name=String(x.viewer||'Unknown crew').trim();
+const member=totals.get(name)||{points:0,bounties:0,xp:0};
+member.xp+=10;
+if(x.status==='done'){
+member.points+=Number(x.points_awarded)||0;
+member.bounties+=1;
+member.xp+=25;
+}
+totals.set(name,member);
 });
 
-  const ranked = [...totals.entries()]
-    .map(([name,data]) => ({name,...data}))
-    .sort((a,b) => b.points-a.points || b.bounties-a.bounties);
-      const achievements = [
-    {name:'First Blood',icon:'⚔️',test:m=>m.bounties>=1},
-    {name:'Bounty Hunter',icon:'🏴‍☠️',test:m=>m.bounties>=5},
-    {name:'Treasure Hunter',icon:'💎',test:m=>m.points>=250},
-    {name:'Elite Crew',icon:'🔥',test:m=>m.bounties>=10},
-    {name:'Legend of the Seas',icon:'👑',test:m=>m.points>=1000},
-    {name:"Pirate King's Crew",icon:'🌊',test:m=>m.points>=2500}
-  ];
+const ranked=[...totals.entries()].map(([name,data])=>({name,...data})).sort((a,b)=>b.points-a.points||b.bounties-a.bounties);
+const achievements=[
+{name:'First Blood',icon:'⚔️',test:m=>m.bounties>=1},
+{name:'Bounty Hunter',icon:'🏴‍☠️',test:m=>m.bounties>=5},
+{name:'Treasure Hunter',icon:'💎',test:m=>m.points>=250},
+{name:'Elite Crew',icon:'🔥',test:m=>m.bounties>=10},
+{name:'Legend of the Seas',icon:'👑',test:m=>m.points>=1000},
+{name:"Pirate King's Crew",icon:'🌊',test:m=>m.points>=2500}
+];
 
-  $('crewProfiles').innerHTML = ranked.length
-    ? ranked.map(m => {
-      const earned = achievements.filter(a=>a.test(m));
-      const next = [250,1000,2500].find(p=>m.points<p) || 2500;
-      const progress = Math.min(100,m.points/next*100);
-      const crewRank =
-  m.points >= 2500 ? '👑 Pirate King' :
-  m.points >= 1000 ? '🔥 Sea Legend' :
-  m.points >= 250 ? '💎 Grand Line Veteran' :
-  m.points >= 50 ? '⚔️ Pirate Warrior' :
-  '🏴‍☠️ Rookie Pirate';
-      const rankAnnouncement =
-  m.points >= 2500 ? '👑 THE PIRATE KING HAS RISEN!' :
-  m.points >= 1000 ? '🔥 A SEA LEGEND HAS EMERGED!' :
-  m.points >= 250 ? '💎 A NEW GRAND LINE VETERAN!' :
-  m.points >= 50 ? '⚔️ A PIRATE WARRIOR HAS RISEN!' :
-  '🏴‍☠️ THE JOURNEY BEGINS!';
-      const xpLevel = Math.floor(m.xp / 100) + 1;
-      const savedLevel = crewProgress[m.name];
-const previousLevel = savedLevel ?? xpLevel;
-const leveledUp = xpLevel > previousLevel;
+$('crewProfiles').innerHTML=ranked.length
+?ranked.map(m=>{
+const earned=achievements.filter(a=>a.test(m));
+const next=[250,1000,2500].find(p=>m.points<p)||2500;
+const progress=Math.min(100,m.points/next*100);
+const crewRank=m.points>=2500?'👑 Pirate King':m.points>=1000?'🔥 Sea Legend':m.points>=250?'💎 Grand Line Veteran':m.points>=50?'⚔️ Pirate Warrior':'🏴‍☠️ Rookie Pirate';
+const rankAnnouncement=m.points>=2500?'👑 THE PIRATE KING HAS RISEN!':m.points>=1000?'🔥 A SEA LEGEND HAS EMERGED!':m.points>=250?'💎 A NEW GRAND LINE VETERAN!':m.points>=50?'⚔️ A PIRATE WARRIOR HAS RISEN!':'🏴‍☠️ THE JOURNEY BEGINS!';
+const xpLevel=Math.floor(m.xp/100)+1;
+const savedLevel=crewProgress[m.name];
+const previousLevel=savedLevel??xpLevel;
+const leveledUp=xpLevel>previousLevel;
 
-if (isCaptain && savedLevel === undefined) {
-  client.from('crew_progress').upsert({
-    viewer: m.name,
-    xp: m.xp,
-    last_celebrated_level: xpLevel
-  }, {onConflict:'viewer'}).then(({error:saveError}) => {
-    if (saveError) {
-      console.error('CREW SAVE ERROR:', saveError);
-    } else {
-      console.log('CREW SAVE SUCCESS:', m.name);
-      crewProgress[m.name] = xpLevel;
-    }
-  });
-} else if (isCaptain && leveledUp) {
-
-  crewProgress[m.name] = xpLevel;
-  client.from('crew_progress').upsert({
-    viewer: m.name,
-    xp: m.xp,
-    last_celebrated_level: xpLevel
-  }, {onConflict:'viewer'});
+if(isCaptain && savedLevel===undefined){
+client.from('crew_progress').upsert({viewer:m.name,xp:m.xp,last_celebrated_level:xpLevel},{onConflict:'viewer'}).then(({error:saveError})=>{
+if(saveError){console.error('CREW SAVE ERROR:',saveError);}
+else{console.log('CREW SAVE SUCCESS:',m.name);crewProgress[m.name]=xpLevel;}
+});
+}else if(isCaptain && leveledUp){
+crewProgress[m.name]=xpLevel;
+client.from('crew_progress').upsert({viewer:m.name,xp:m.xp,last_celebrated_level:xpLevel},{onConflict:'viewer'});
 }
-const xpNext = xpLevel * 100;
-const xpProgress = m.xp % 100;
 
-const xpTitle =
-  xpLevel >= 10 ? '👑 Pirate King' :
-  xpLevel >= 7 ? '🔥 Sea Legend' :
-  xpLevel >= 5 ? '💎 Grand Line Veteran' :
-  xpLevel >= 3 ? '⚔️ Pirate Warrior' :
-  xpLevel >= 2 ? '🏴‍☠️ Deckhand' :
-  '⚓ Rookie';
-      const xpAnnouncement =
-  xpLevel >= 10 ? '👑 THE PIRATE KING HAS ARRIVED!' :
-  xpLevel >= 7 ? '🔥 A SEA LEGEND HAS RISEN!' :
-  xpLevel >= 5 ? '💎 A GRAND LINE VETERAN HAS EMERGED!' :
-  xpLevel >= 3 ? '⚔️ A PIRATE WARRIOR HAS AWAKENED!' :
-  xpLevel >= 2 ? '🏴‍☠️ A NEW DECKHAND HAS JOINED THE CREW!' :
-  '⚓ THE JOURNEY BEGINS!';
-      const levelUpBanner = leveledUp
-  ? `<div class="level-up-banner">🎉 LEVEL UP! ${xpTitle} 🎉</div>`
-  : '';
-      return `
-        <details class="entry">
-          <summary><b>🏴‍☠️ ${esc(m.name)}</b> — <b>${crewRank}</b> — ${m.points} points</summary>
-          <p class="meta">⭐ Level ${xpLevel} — ${xpTitle}</p>
-          <p class="meta"><b>${xpAnnouncement}</b></p>
-          ${levelUpBanner}
+const xpNext=xpLevel*100;
+const xpProgress=m.xp%100;
+const xpTitle=xpLevel>=10?'👑 Pirate King':xpLevel>=7?'🔥 Sea Legend':xpLevel>=5?'💎 Grand Line Veteran':xpLevel>=3?'⚔️ Pirate Warrior':xpLevel>=2?'🏴‍☠️ Deckhand':'⚓ Rookie';
+const xpAnnouncement=xpLevel>=10?'👑 THE PIRATE KING HAS ARRIVED!':xpLevel>=7?'🔥 A SEA LEGEND HAS RISEN!':xpLevel>=5?'💎 A GRAND LINE VETERAN HAS EMERGED!':xpLevel>=3?'⚔️ A PIRATE WARRIOR HAS AWAKENED!':xpLevel>=2?'🏴‍☠️ A NEW DECKHAND HAS JOINED THE CREW!':'⚓ THE JOURNEY BEGINS!';
+const levelUpBanner=leveledUp?`<div class="level-up-banner">🎉 LEVEL UP! ${xpTitle} 🎉</div>`:'';
+
+return `<details class="entry">
+<summary><b>🏴‍☠️ ${esc(m.name)}</b> — <b>${crewRank}</b> — ${m.points} points</summary>
+<p class="meta">⭐ Level ${xpLevel} — ${xpTitle}</p>
+<p class="meta"><b>${xpAnnouncement}</b></p>
+${levelUpBanner}
 <p class="meta">${m.xp} XP / ${xpNext} XP to next level</p>
-<div style="height:10px;background:#24203b;border-radius:10px;overflow:hidden">
-  <div style="height:100%;width:${xpProgress}%;background:linear-gradient(90deg,#ffd56a,#ff4acb)"></div>
-</div>
-          <p class="meta"><b>${rankAnnouncement}</b></p>
-          <p class="meta">⚔️ ${m.bounties} completed bounties</p>
-          <p><b>🏆 Achievements (${earned.length}/6)</b></p>
-          <p>${earned.length ? earned.map(a=>a.icon+' '+a.name).join(' · ') : 'No badges earned yet'}</p>
-          <p class="meta">Progress toward ${next} points</p>
-          <div style="height:10px;background:#24203b;border-radius:10px;overflow:hidden">
-            <div style="height:100%;width:${progress}%;background:linear-gradient(90deg,#943cff,#087ee8,#ff4acb)"></div>
-          </div>
-        </details>`;
-    }).join('')
-    : '<p class="hint">Crew profiles will appear here!</p>';
+<div style="height:10px;background:#24203b;border-radius:10px;overflow:hidden"><div style="height:100%;width:${xpProgress}%;background:linear-gradient(90deg,#ffd56a,#ff4acb)"></div></div>
+<p class="meta"><b>${rankAnnouncement}</b></p>
+<p class="meta">⚔️ ${m.bounties} completed bounties</p>
+<p><b>🏆 Achievements (${earned.length}/6)</b></p>
+<p>${earned.length?earned.map(a=>a.icon+' '+a.name).join(' · '):'No badges earned yet'}</p>
+<p class="meta">Progress toward ${next} points</p>
+<div style="height:10px;background:#24203b;border-radius:10px;overflow:hidden"><div style="height:100%;width:${progress}%;background:linear-gradient(90deg,#943cff,#087ee8,#ff4acb)"></div></div>
+</details>`;
+}).join('')
+:'<p class="hint">Crew profiles will appear here!</p>';
 
-  $('crewPodium').innerHTML = ranked.length
-  ? `<div class="podium">
-      ${ranked.slice(0,3).map((m,i) => `
-        <div class="podium-card ${['gold','silver','bronze'][i]}">
-          <div class="podium-medal">${['🥇','🥈','🥉'][i]}</div>
-          <b>${esc(m.name)}</b>
-          <p class="meta">${m.points} points</p>
-          <p class="meta">${m.bounties} completed bounties</p>
-          <div class="podium-place">${['CHAMPION','2ND PLACE','3RD PLACE'][i]}</div>
-        </div>
-      `).join('')}
-    </div>`
-  : '<p class="hint">The crew legends will appear here!</p>';
+$('crewPodium').innerHTML=ranked.length
+?`<div class="podium">${ranked.slice(0,3).map((m,i)=>`<div class="podium-card ${['gold','silver','bronze'][i]}"><div class="podium-medal">${['🥇','🥈','🥉'][i]}</div><b>${esc(m.name)}</b><p class="meta">${m.points} points</p><p class="meta">${m.bounties} completed bounties</p><div class="podium-place">${['CHAMPION','2ND PLACE','3RD PLACE'][i]}</div></div>`).join('')}</div>`
+:'<p class="hint">The crew legends will appear here!</p>';
 
-  $('crewRankings').innerHTML = ranked.slice(3).map((m,i) =>
-    `<div class="entry"><b>#${i+4} ${esc(m.name)}</b><p class="meta">${m.points} points · ${m.bounties} completed</p></div>`
-  ).join('');
-
-  const totalPoints = ranked.reduce((sum,m) => sum+m.points,0);
-  $('crewTotals').textContent =
-    `🏴‍☠️ ${ranked.length} crew members · ${totalPoints} total points · ${ranked.reduce((sum,m)=>sum+m.bounties,0)} completed bounties`;
+$('crewRankings').innerHTML=ranked.slice(3).map((m,i)=>`<div class="entry"><b>#${i+4} ${esc(m.name)}</b><p class="meta">${m.points} points · ${m.bounties} completed</p></div>`).join('');
+const totalPoints=ranked.reduce((sum,m)=>sum+m.points,0);
+$('crewTotals').textContent=`🏴‍☠️ ${ranked.length} crew members · ${totalPoints} total points · ${ranked.reduce((sum,m)=>sum+m.bounties,0)} completed bounties`;
 }
-  async function loadBounties(){
-    $('connectionStatus').textContent='Refreshing shared bounty board…';
-    let query=client.from('bounties').select('*').order('created_at',{ascending:false});
-    if(!isCaptain) query=query.in('status',['approved','done']);
-    const {data,error}=await query;
-    if(error){$('connectionStatus').textContent='Database error: '+error.message;return;}
-    cached=data||[];
-    const {data:progressData}=await client
-  .from('crew_progress')
-  .select('viewer,last_celebrated_level');
 
-crewProgress=Object.fromEntries(
-  (progressData||[]).map(p=>[p.viewer,p.last_celebrated_level])
-);
-    renderLeaderboard(cached);
-    const publicItems=cached.filter(x=>x.status!=='pending');
-    $('count').textContent='('+cached.filter(x=>x.status==='approved').length+' active)';
-    const shown=filtered(publicItems);
-    $('board').innerHTML=shown.length?shown.map(x=>bountyCard(x,false)).join(''):'<p class="hint">No published bounties yet. Be the first to challenge the Captain!</p>';
-    if(isCaptain){
-      const pending=cached.filter(x=>x.status==='pending');
-      $('pending').innerHTML=pending.length?pending.map(x=>bountyCard(x,true)).join(''):'<p class="hint">No pending submissions. The crew is waiting!</p>';
-      const active=cached.filter(x=>x.status==='approved');
-      $('adminActive').innerHTML=active.length?active.map(x=>bountyCard(x,true)).join(''):'<p class="hint">No active bounties right now.</p>';
-      $('stats').innerHTML=`Submitted: <b>${cached.length}</b><br>Active: <b>${cached.filter(x=>x.status==='approved').length}</b><br>Completed: <b>${cached.filter(x=>x.status==='done').length}</b><br>Waiting approval: <b>${pending.length}</b>`;
-    }
-    $('connectionStatus').textContent='Connected · shared bounty board is up to date.';
-  }
-  $('loginForm').addEventListener('submit',async e=>{
-    e.preventDefault();message('loginNotice','Signing in…');
-    const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-    if(error){message('loginNotice',error.message,'error');return;}
-    await verifyCaptain();
-    if(isCaptain){message('loginNotice','Captain access granted. Welcome aboard!','good');await loadBounties();}
-  });
-  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();isCaptain=false;setAdminUI();await loadBounties();});
-  $('bountyForm').addEventListener('submit',async e=>{
-    e.preventDefault();message('submitNotice','Sending your bounty to the Captain…');
-    const payload={viewer:$('viewer').value.trim(),challenge:$('challenge').value.trim(),reward:$('reward').value.trim()||null,source:$('source').value,status:'pending'};
-    const {error}=await client.from('bounties').insert(payload);
-    if(error){message('submitNotice','Could not submit: '+error.message,'error');return;}
-    e.target.reset();message('submitNotice','Submitted! Your bounty is waiting for the Captain’s approval.','good');
-    if(isCaptain) await loadBounties();
-  });
- document.addEventListener('click', async (e) => {
-    const btn=e.target.closest('button[data-action]');if(!btn||!isCaptain)return;
-    const id=btn.dataset.id, action=btn.dataset.action;btn.disabled=true;
-    let result;
-    if(action==='approve') result=await client.from('bounties').update({status:'approved'}).eq('id',id);
-   else if(action==='complete'){
-  const entered=prompt('How many points should this crew member receive?');
-  if(entered===null){btn.disabled=false;return;}
-  const points=Number(entered);
-  if(!Number.isInteger(points)||points<0){
-    alert('Please enter a whole number of 0 or higher.');
-    btn.disabled=false;
-    return;
-  }
-  result=await client.from('bounties')
-    .update({status:'done',points_awarded:points})
-    .eq('id',id);
+async function loadBounties(){
+$('connectionStatus').textContent='Refreshing shared bounty board…';
+let query=client.from('bounties').select('*').order('created_at',{ascending:false});
+if(!isCaptain) query=query.in('status',['approved','done']);
+const {data,error}=await query;
+if(error){$('connectionStatus').textContent='Database error: '+error.message;return;}
+cached=data||[];
+
+const {data:progressData}=await client.from('crew_progress').select('viewer,last_celebrated_level');
+crewProgress=Object.fromEntries((progressData||[]).map(p=>[p.viewer,p.last_celebrated_level]));
+
+renderLeaderboard(cached);
+const publicItems=cached.filter(x=>x.status!=='pending');
+$('count').textContent='('+cached.filter(x=>x.status==='approved').length+' active)';
+const shown=filtered(publicItems);
+$('board').innerHTML=shown.length?shown.map(x=>bountyCard(x,false)).join(''):'<p class="hint">No published bounties yet. Be the first to challenge the Captain!</p>';
+
+if(isCaptain){
+const pending=cached.filter(x=>x.status==='pending');
+$('pending').innerHTML=pending.length?pending.map(x=>bountyCard(x,true)).join(''):'<p class="hint">No pending submissions. The crew is waiting!</p>';
+const active=cached.filter(x=>x.status==='approved');
+$('adminActive').innerHTML=active.length?active.map(x=>bountyCard(x,true)).join(''):'<p class="hint">No active bounties right now.</p>';
+const completed=cached.filter(x=>x.status==='done');
+$('adminCompleted').innerHTML=completed.length?completed.map(x=>bountyCard(x,true)).join(''):'<p class="hint">No completed bounties right now.</p>';
+$('stats').innerHTML=`Submitted: <b>${cached.length}</b><br>Active: <b>${active.length}</b><br>Completed: <b>${completed.length}</b><br>Waiting approval: <b>${pending.length}</b>`;
 }
-    else if(action==='reject') result=await client.from('bounties').delete().eq('id',id);
-    if(result?.error){alert('Action failed: '+result.error.message);btn.disabled=false;return;}
-    await loadBounties();
-  });
-  document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{currentFilter=btn.dataset.filter;loadBounties();}));
-  $('randomBtn').addEventListener('click',()=>{const active=cached.filter(x=>x.status==='approved');if(!active.length){alert('No active bounties yet, Captain!');return;}const pick=active[Math.floor(Math.random()*active.length)];alert('THE CAPTAIN HAS CHOSEN:\n'+pick.challenge+'\nSubmitted by '+pick.viewer);});
-  $('refreshBtn').addEventListener('click',loadBounties);
-  $('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(cached,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='theWorst3vr-bounties.json';a.click();URL.revokeObjectURL(a.href);});
-  client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED'){Promise.resolve().then(async()=>{await verifyCaptain();await loadBounties();});}});
-  (async()=>{await verifyCaptain();await loadBounties();})();
+$('connectionStatus').textContent='Connected · shared bounty board is up to date.';
+}
+
+$('loginForm').addEventListener('submit',async e=>{
+e.preventDefault();message('loginNotice','Signing in…');
+const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+if(error){message('loginNotice',error.message,'error');return;}
+await verifyCaptain();
+if(isCaptain){message('loginNotice','Captain access granted. Welcome aboard!','good');await loadBounties();}
+});
+
+$('logoutBtn').addEventListener('click',async()=>{
+await client.auth.signOut();isCaptain=false;setAdminUI();await loadBounties();
+});
+
+$('bountyForm').addEventListener('submit',async e=>{
+e.preventDefault();message('submitNotice','Sending your bounty to the Captain…');
+const payload={viewer:$('viewer').value.trim(),challenge:$('challenge').value.trim(),reward:$('reward').value.trim()||null,source:$('source').value,status:'pending'};
+const {error}=await client.from('bounties').insert(payload);
+if(error){message('submitNotice','Could not submit: '+error.message,'error');return;}
+e.target.reset();
+message('submitNotice','Submitted! Your bounty is waiting for the Captain’s approval.','good');
+if(isCaptain) await loadBounties();
+});
+
+document.addEventListener('click',async e=>{
+const btn=e.target.closest('button[data-action]');
+if(!btn||!isCaptain)return;
+const id=btn.dataset.id,action=btn.dataset.action;
+btn.disabled=true;
+let result;
+
+if(action==='approve'){
+result=await client.from('bounties').update({status:'approved'}).eq('id',id);
+}
+else if(action==='edit'){
+const item=cached.find(x=>String(x.id)===String(id));
+if(!item){alert('That bounty could not be found. Refresh and try again.');btn.disabled=false;return;}
+const viewer=prompt('Crew member / viewer name:',item.viewer??'');
+if(viewer===null){btn.disabled=false;return;}
+const challenge=prompt('Challenge:',item.challenge??'');
+if(challenge===null){btn.disabled=false;return;}
+const reward=prompt('Reward (leave blank for none):',item.reward??'');
+if(reward===null){btn.disabled=false;return;}
+const pointsText=prompt('Points awarded (whole number 0 or higher):',String(Number(item.points_awarded)||0));
+if(pointsText===null){btn.disabled=false;return;}
+const points=Number(pointsText);
+if(!viewer.trim()||!challenge.trim()||!Number.isInteger(points)||points<0){
+alert('Please enter a name, a challenge, and a whole-number point value of 0 or higher.');
+btn.disabled=false;return;
+}
+result=await client.from('bounties').update({
+viewer:viewer.trim(),
+challenge:challenge.trim(),
+reward:reward.trim()||null,
+points_awarded:points
+}).eq('id',id);
+}
+else if(action==='complete'){
+const entered=prompt('How many points should this crew member receive?');
+if(entered===null){btn.disabled=false;return;}
+const points=Number(entered);
+if(!Number.isInteger(points)||points<0){
+alert('Please enter a whole number of 0 or higher.');
+btn.disabled=false;return;
+}
+result=await client.from('bounties').update({status:'done',points_awarded:points}).eq('id',id);
+}
+else if(action==='delete'){
+if(!confirm('Permanently delete this bounty? If it was completed, its points will also be removed from the leaderboard.')){
+btn.disabled=false;return;
+}
+result=await client.from('bounties').delete().eq('id',id);
+}
+
+if(result?.error){alert('Action failed: '+result.error.message);btn.disabled=false;return;}
+await loadBounties();
+});
+
+document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+currentFilter=btn.dataset.filter;loadBounties();
+}));
+
+$('randomBtn').addEventListener('click',()=>{
+const active=cached.filter(x=>x.status==='approved');
+if(!active.length){alert('No active bounties yet, Captain!');return;}
+const pick=active[Math.floor(Math.random()*active.length)];
+alert('THE CAPTAIN HAS CHOSEN:\n'+pick.challenge+'\nSubmitted by '+pick.viewer);
+});
+
+$('refreshBtn').addEventListener('click',loadBounties);
+$('exportBtn').addEventListener('click',()=>{
+const blob=new Blob([JSON.stringify(cached,null,2)],{type:'application/json'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='theWorst3vr-bounties.json';
+a.click();
+URL.revokeObjectURL(a.href);
+});
+
+client.auth.onAuthStateChange(event=>{
+if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED'){
+Promise.resolve().then(async()=>{await verifyCaptain();await loadBounties();});
+}
+});
+
+(async()=>{await verifyCaptain();await loadBounties();})();
 })();
 </script>
-</body></html>
+</body>
+</html>
