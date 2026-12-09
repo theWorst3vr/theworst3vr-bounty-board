@@ -395,6 +395,45 @@ return `<div class="entry">
 }).join('');
 
 $('crewAdminList').innerHTML=rows||'<p class="hint">No crew members yet. Members appear after approved or completed bounties.</p>';
+  $('crewAdminList').insertAdjacentHTML('beforeend', `
+<div class="entry" style="margin-top:15px">
+<button class="alt" id="viewCrewTotals">📊 VIEW TOTALS</button>
+<div id="crewTotalsSummary" class="hint" style="margin-top:12px"></div>
+</div>
+`);
+  const totalsButton=$('viewCrewTotals');
+
+if(totalsButton){
+totalsButton.onclick=()=>{
+const names=new Set(
+cached
+.filter(x=>['approved','done'].includes(x.status))
+.map(x=>String(x.viewer||'').trim())
+.filter(Boolean)
+);
+
+Object.keys(crewProgress).forEach(name=>names.add(name));
+
+const bountyPoints=cached
+.filter(x=>x.status==='done')
+.reduce((sum,x)=>sum+(Number(x.points_awarded)||0),0);
+
+const manualPoints=Object.values(crewProgress)
+.reduce((sum,p)=>sum+(Number(p.manual_points)||0),0);
+
+const completed=cached.filter(x=>x.status==='done').length;
+const total=bountyPoints+manualPoints;
+
+$('crewTotalsSummary').innerHTML=`
+<b>👑 CREW TOTALS</b>
+<p>🏴‍☠️ Crew Members: ${names.size}</p>
+<p>⚔️ Bounty Points: ${bountyPoints}</p>
+<p>🎁 Manual Adjustments: ${manualPoints}</p>
+<p>🔥 Overall Crew Points: <b>${total}</b></p>
+<p>🏆 Completed Bounties: ${completed}</p>
+`;
+};
+}
 }
 
 async function saveCrewProfile(name, changes){
